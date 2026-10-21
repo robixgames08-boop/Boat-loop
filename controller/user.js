@@ -3,7 +3,7 @@ const jwt = require('jsonwebtoken');
 const { getOrCreateMasterConfig } = require('./appConfig');
 const Frame = require('../models/frame');
 const Avatar = require('../models/avatar');
-
+const FAKE_USERS = require('../constants/fakeUsers');
 // 1. LOGIN / SIGNUP (Generate JWT Token)
 // const loginOrGetUser = async (req, res) => {
 //   try {
@@ -287,32 +287,97 @@ const getCoinLeaderboard = async (req, res) => {
     res.status(500).json({ success: false, message: error.message });
   }
 };
+// const getLeaderboard = async (req, res) => {
+//   try {
+//     // 1. Master Config fetch karo
+//     const masterConfig = await getOrCreateMasterConfig();
+
+//     // 2. String value 'coin' che ke 'level' check karine sort condition decide karo
+//     let sortCondition = {};
+
+//     if (masterConfig.leaderBorder === 'coin') {
+//       // Coin-wise sorting (tie-breaker mate second level check thase)
+//       sortCondition = { coins: -1, levels: -1 };
+//     } else {
+//       // Level-wise sorting (tie-breaker mate second coin check thase)
+//       sortCondition = { levels: -1, coins: -1 };
+//     }
+
+//     // 3. Leaderboard list fetch karo
+//     const leaderboard = await User.find({}, 'userId levels coins equippedAvatarId equippedFrameId')
+//       .sort(sortCondition)
+//       .limit(100);
+
+//     res.status(200).json({
+//       success: true,
+//       currentType: masterConfig.leaderBorder, // 'coin' or 'level'
+//       count: leaderboard.length,
+//       data: leaderboard,
+//     });
+//   } catch (error) {
+//     res.status(500).json({ success: false, message: error.message });
+//   }
+// };
+
+
 const getLeaderboard = async (req, res) => {
   try {
     // 1. Master Config fetch karo
     const masterConfig = await getOrCreateMasterConfig();
+    const isCoinSort = masterConfig.leaderBorder === 'coin';
 
-    // 2. String value 'coin' che ke 'level' check karine sort condition decide karo
-    let sortCondition = {};
+    // 2. Sort condition set karo
+    const sortCondition = isCoinSort
+      ? { coins: -1, levels: -1 }
+      : { levels: -1, coins: -1 };
 
-    if (masterConfig.leaderBorder === 'coin') {
-      // Coin-wise sorting (tie-breaker mate second level check thase)
-      sortCondition = { coins: -1, levels: -1 };
-    } else {
-      // Level-wise sorting (tie-breaker mate second coin check thase)
-      sortCondition = { levels: -1, coins: -1 };
+    // 3. Database se max 30 real users fetch karo
+    const realUsers = await User.find(
+      {},
+      'userId levels coins equippedAvatarId equippedFrameId'
+    )
+      .sort(sortCondition)
+      .limit(30)
+      .lean();
+
+    // 4. Kitne fake users chahiye? (30 - Real Users Count)
+    const neededFakeUsersCount = 30 - realUsers.length;
+
+    let finalLeaderboard = [...realUsers];
+
+    if (neededFakeUsersCount > 0) {
+      // 5. Unused fake users pick karo
+      const realUserIds = new Set(realUsers.map((u) => u.userId));
+      const availableFakeUsers = FAKE_USERS.filter(
+        (fake) => !realUserIds.has(fake.userId)
+      );
+
+      // Remaining slots fill karne jitne fake users le lo
+      const fakeUsersToAdd = availableFakeUsers.slice(0, neededFakeUsersCount);
+
+      // Real and Fake merge karo
+      finalLeaderboard = [...realUsers, ...fakeUsersToAdd];
     }
 
-    // 3. Leaderboard list fetch karo
-    const leaderboard = await User.find({}, 'userId levels coins equippedAvatarId equippedFrameId')
-      .sort(sortCondition)
-      .limit(100);
+    // 6. Merge hone ke baad dynamic sorting apply karo
+    finalLeaderboard.sort((a, b) => {
+      if (isCoinSort) {
+        if (b.coins !== a.coins) return b.coins - a.coins;
+        return b.levels - a.levels;
+      } else {
+        if (b.levels !== a.levels) return b.levels - a.levels;
+        return b.coins - a.coins;
+      }
+    });
+
+    // Exactly top 30 items hi send karo
+    finalLeaderboard = finalLeaderboard.slice(0, 30);
 
     res.status(200).json({
       success: true,
       currentType: masterConfig.leaderBorder, // 'coin' or 'level'
-      count: leaderboard.length,
-      data: leaderboard,
+      count: finalLeaderboard.length,
+      data: finalLeaderboard,
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

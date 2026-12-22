@@ -7,6 +7,10 @@ const userSchema = new mongoose.Schema(
       required: true,
       unique: true,
     },
+     userName: {
+      type: String,
+   
+    },
     coins: {
       type: Number,
       default: 0,
@@ -32,9 +36,13 @@ const userSchema = new mongoose.Schema(
     unlockedAvatars: [{ type: Number }],
 
 
-    FirstTryWins:{ type: Number, default: 0 },
-    HighestWinStreak:{ type: Number, default: 0 },
-    WinStreakCount:{ type: Number, default: 0 },
+    FirstTryWins: { type: Number, default: 0 },
+    HighestWinStreak: { type: Number, default: 0 },
+    WinStreakCount: { type: Number, default: 0 },
+    BoatVIPPass: {
+      type: Boolean,
+      default: false, // Default value false rahegi
+    },
     // rewardAdsEnabled: {
     //   type: Boolean,
     //   default: true,

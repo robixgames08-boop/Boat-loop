@@ -334,7 +334,7 @@ const getLeaderboard = async (req, res) => {
     // 3. Database se max 30 real users fetch karo
     const realUsers = await User.find(
       {},
-      'userId levels coins equippedAvatarId equippedFrameId'
+      'userId levels coins equippedAvatarId equippedFrameId userName'
     )
       .sort(sortCondition)
       .limit(30)
@@ -383,6 +383,97 @@ const getLeaderboard = async (req, res) => {
     res.status(500).json({ success: false, message: error.message });
   }
 };
+const updateUsername = async (req, res) => {
+  try {
+    const userId = req.user.userId; // JWT Middleware thi malse
+    const { username } = req.body;
+
+    // Check 1: Validation
+    if (!username || username.trim() === '') {
+      return res.status(400).json({
+        success: false,
+        message: 'Username is required',
+      });
+    }
+
+    const trimmedUsername = username.trim();
+
+    // Check 2: Uniqueness check (Bija koi user ae aa username lidhu che ke nahi)
+    const existingUser = await User.findOne({
+      username: trimmedUsername,
+      userId: { $ne: userId }, // Potana sivay bija users ma search karse
+    });
+
+    if (existingUser) {
+      return res.status(400).json({
+        success: false,
+        message: 'Username is already taken. Please choose another one.',
+      });
+    }
+
+    // Check 3: Update Username
+    const updatedUser = await User.findOneAndUpdate(
+      { userId: userId },
+      { $set: { userName: trimmedUsername } },
+      { returnDocument: 'after', runValidators: true }
+    );
+
+    if (!updatedUser) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found',
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: 'Username updated successfully',
+      data: {
+        userId: updatedUser.userId,
+        userName: updatedUser.userName,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+const updateBoatVIPPass = async (req, res) => {
+  try {
+    const userId = req.user.userId; // JWT middleware se milega
+    const { BoatVIPPass } = req.body;
+
+    if (BoatVIPPass === undefined || typeof BoatVIPPass !== 'boolean') {
+      return res.status(400).json({
+        success: false,
+        message: 'BoatVIPPass boolean value (true/false) is required',
+      });
+    }
+
+    const updatedUser = await User.findOneAndUpdate(
+      { userId: userId },
+      { $set: { BoatVIPPass: BoatVIPPass } },
+      { returnDocument: 'after', runValidators: true }
+    );
+
+    if (!updatedUser) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: 'BoatVIPPass updated successfully',
+      data: {
+        userId: updatedUser.userId,
+        username: updatedUser.username,
+        BoatVIPPass: updatedUser.BoatVIPPass,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+
 module.exports = {
   loginOrGetUser,
   getUserProfile,
@@ -392,4 +483,6 @@ module.exports = {
   getLeaderboard,
   selectFrame,
   selectAvatar,
+  updateUsername,
+  updateBoatVIPPass
 };

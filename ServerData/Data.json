@@ -1,0 +1,50 @@
+{
+
+    "base_url": "http://13.204.80.5:5003/bundles/Android/",
+    "catalog_url": "http://13.204.80.5:5003/bundles/Android/catalog.json",
+    
+    "packs": [
+      {
+        "pack_id": "pack_101_150",
+        "start_level": 101,
+        "end_level": 150,
+        "trigger_level": 1,
+        "keys": [
+          "101-150_Prefabs",
+          "101-150_Models"
+        ]
+      },
+      {
+        "pack_id": "pack_151_200",
+        "start_level": 151,
+        "end_level": 200,
+        "trigger_level": 130,
+        "keys": [
+          "151-200_Prefabs",
+          "151-200_Models"
+        ]
+      }
+    ],
+
+    "animation_packs": [
+      {
+        "pack_id": "ui_animations",
+        "trigger": "splash",
+        "keys": [
+          "Avatar_Animation",
+          "Boat_Store_Animation"
+        ]
+      },
+      {
+        "pack_id": "racing_event_animations",
+        "trigger": "racing_event",
+        "keys": [
+          "Racing_Boat",
+          "Racing_Treasure",
+          "Racing_Water"
+        ]
+      }
+    ]
+  
+
+}

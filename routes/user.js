@@ -8,7 +8,9 @@ const {
   getCoinLeaderboard,
   getLeaderboard,
   selectFrame,
- selectAvatar 
+ selectAvatar ,
+ updateBoatVIPPass,
+ updateUsername
 } = require('../controller/user');
 const { verifyToken } = require('../middleware/auth');
 
@@ -26,5 +28,6 @@ router.post('/leaderboard', verifyToken, getLeaderboard);
 
 router.post('/select-frame', verifyToken, selectFrame);
 router.post('/select-avatar', verifyToken, selectAvatar);
-
+router.put('/update-username', verifyToken, updateUsername);
+router.put('/update-vip-pass',verifyToken, updateBoatVIPPass)
 module.exports = router;

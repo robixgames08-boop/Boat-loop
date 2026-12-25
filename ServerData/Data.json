@@ -1,7 +1,7 @@
 {
 
-    "base_url": "http://13.204.80.5:5003/bundles/Android/",
-    "catalog_url": "http://13.204.80.5:5003/bundles/Android/catalog.json",
+    "base_url": "https://boatloop.raxgames.com/bundles/Android/",
+    "catalog_url": "https://boatloop.raxgames.com/bundles/Android/catalog.json",
     
     "packs": [
       {

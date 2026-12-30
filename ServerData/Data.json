@@ -23,7 +23,58 @@
           "151-200_Prefabs",
           "151-200_Models"
         ]
+      },
+      {
+        "pack_id": "pack_201_250",
+        "start_level": 201,
+        "end_level": 250,
+        "trigger_level": 180,
+        "keys": [
+          "201-250_Prefabs",
+          "201-250_Models"
+        ]
+      },
+      {
+        "pack_id": "pack_251_300",
+        "start_level": 251,
+        "end_level": 300,
+        "trigger_level": 230,
+        "keys": [
+          "251-300_Prefabs",
+          "251-300_Models"
+        ]
+      },
+      {
+        "pack_id": "pack_301_350",
+        "start_level": 301,
+        "end_level": 350,
+        "trigger_level": 280,
+        "keys": [
+          "301-350_Prefabs",
+          "301-350_Models"
+        ]
+      },
+      {
+        "pack_id": "pack_351_400",
+        "start_level": 351,
+        "end_level": 400,
+        "trigger_level": 330,
+        "keys": [
+          "351-400_Prefabs",
+          "351-400_Models"
+        ]
+      },
+      {
+        "pack_id": "pack_401_450",
+        "start_level": 401,
+        "end_level": 450,
+        "trigger_level": 380,
+        "keys": [
+          "401-450_Prefabs",
+          "401-450_Models"
+        ]
       }
+
     ],
 
     "animation_packs": [
